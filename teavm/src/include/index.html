@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FiQuest</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+        div {
+            width: 100%;
+            height: 100%;
+        }
+        #canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0;
+            padding: 0;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+<div>
+    <canvas id="canvas"></canvas>
+</div>
+
+<script>
+    window.isMobileDevice = function() {
+        var match = window.matchMedia || window.msMatchMedia;
+        if (match) return match("(pointer:coarse)").matches;
+        return false;
+    };
+
+    // Patch AudioContext constructor BEFORE app.js loads so LibGDX's context
+    // is automatically resumed on creation (needed for Safari)
+    var _OrigAC = window.AudioContext || window.webkitAudioContext;
+    if (_OrigAC) {
+        window.AudioContext = window.webkitAudioContext = function() {
+            var ctx = new _OrigAC();
+            ctx.resume();
+            return ctx;
+        };
+    }
+
+    // Fullscreen. Retries on every tap until it works.
+    // Chrome on Android sometimes silently fails the first attempt.
+    document.getElementById('canvas').addEventListener('touchstart', function() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            var el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+    });
+
+    // Audio unlock, once only, passive is fine here
+    var audioUnlocked = false;
+
+    canvas.addEventListener('touchstart', function() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+
+        var ctx = new AC();
+
+        var buffer = ctx.createBuffer(1, 1, 22050);
+        var source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+
+        source.start(0);
+
+        ctx.resume();
+    }, { passive: true });
+</script>
+
+<!--&lt;!&ndash; Remove the static textarea entirely &ndash;&gt;-->
+<!--<script>-->
+<!--    // Textarea exists permanently in DOM but starts DISABLED.-->
+<!--    // A disabled textarea cannot receive focus under any circumstances,-->
+<!--    // not from JS, not from user taps, not from browser focus-restoration.-->
+<!--    // Only enable it for the exact duration the keyboard should be open.-->
+<!--    var _trigger = document.createElement('textarea');-->
+<!--    _trigger.id = 'keyboard-trigger';-->
+<!--    _trigger.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;width:1px;height:1px;';-->
+<!--    _trigger.setAttribute('autocomplete', 'off');-->
+<!--    _trigger.setAttribute('autocorrect', 'off');-->
+<!--    _trigger.setAttribute('autocapitalize', 'off');-->
+<!--    _trigger.setAttribute('spellcheck', 'false');-->
+<!--    _trigger.disabled = true;-->
+<!--    document.body.appendChild(_trigger);-->
+
+<!--    window.openKeyboardJs = function(initialText) {-->
+<!--        _trigger.disabled = false;-->
+<!--        _trigger.value = initialText || '';-->
+<!--        _trigger.oninput = function() {-->
+<!--            window._teaVMKeyboardText = _trigger.value;-->
+<!--        };-->
+<!--        _trigger.focus();-->
+<!--    };-->
+
+<!--    window.closeKeyboardJs = function() {-->
+<!--        _trigger.blur();-->
+<!--        _trigger.disabled = true;   // disable immediately-->
+<!--        _trigger.oninput = null;-->
+<!--        window._teaVMKeyboardText = null;-->
+<!--    };-->
+
+<!--    // Detect hardware back button / swipe-down closing the keyboard on Android.-->
+<!--    // visualViewport.height grows back when keyboard dismisses.-->
+<!--    // Call closeKeyboard so Kotlin state stays in sync.-->
+<!--    if (window.visualViewport) {-->
+<!--        var _lastVpHeight = window.visualViewport.height;-->
+<!--        window.visualViewport.addEventListener('resize', function() {-->
+<!--            var newH = window.visualViewport.height;-->
+<!--            if (newH > _lastVpHeight && !_trigger.disabled) {-->
+<!--                // Keyboard was dismissed externally (back button / swipe)-->
+<!--                window.closeKeyboardJs();-->
+<!--            }-->
+<!--            _lastVpHeight = newH;-->
+<!--        });-->
+<!--    }-->
+<!--</script>-->
+
+<!--<script>-->
+<!--    if (window.visualViewport) {-->
+<!--        window.visualViewport.addEventListener('resize', function() {-->
+<!--            var keyboardHeight = window.innerHeight - window.visualViewport.height;-->
+<!--            var canvas = document.getElementById('canvas');-->
+<!--            // Shift canvas up by keyboard height so it stays visible-->
+<!--            canvas.style.transform = 'translateY(-' + keyboardHeight + 'px)';-->
+<!--            canvas.style.marginBottom = keyboardHeight + 'px';-->
+<!--    });-->
+<!--    document.getElementById('keyboard-trigger').addEventListener('blur', function() {-->
+<!--        var canvas = document.getElementById('canvas');-->
+<!--        canvas.style.transform = '';-->
+<!--        canvas.style.marginBottom = '';-->
+<!--    });-->
+<!--}-->
+<!--</script>-->
+
+<!-- Load libraries in order -->
+<script type="text/javascript" charset="utf-8" src="scripts/freetype.js"></script>
+<script type="text/javascript" charset="utf-8" src="scripts/gdx.wasm.js"></script>
+<script type="text/javascript" charset="utf-8" src="app.js"></script>
+
+<!-- Start the app AFTER everything loads -->
+<script>
+    function start() {
+        console.log("Starting app");
+        main();
+    }
+    var started = false;
+
+    function startApp() {
+        if (started) return;
+        started = true;
+
+        console.log("Starting app after user gesture");
+        main();
+    }
+
+    var canvas = document.getElementById('canvas');
+
+    canvas.addEventListener('touchstart', startApp, { once: true });
+    canvas.addEventListener('mousedown', startApp, { once: true });
+</script>
+</body>
+</html>
