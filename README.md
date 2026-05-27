@@ -6,7 +6,7 @@ The game runs entirely in the browser, is optimised for mobile (touch controls, 
 
 This project was developed as the practical artifact for a Bachelor's thesis at [Hochschule Weserbergland](https://www.hsw-hameln.de/), in cooperation with Finanz Informatik (2025/2026). 
 
-This project is a prototype and was build under high time pressure. Assets are mostly downloaded from [itch.io](https://www.itch.io/) or other free-asset platforms or generated using AI.
+DISCLAIMER: This project is a prototype and was build under high time pressure. Therefore, there is no guarantee that the code in this repository is particularly clean or optimised. Assets are mostly downloaded from [itch.io](https://www.itch.io/) or other free-asset platforms or generated using AI.
 
 The game itself is only playable in german.
 
